@@ -126,8 +126,8 @@ export default function AgentDashboard() {
         )}
         <p className="input-help">
           After cloning Q-Shift and running npm ci, execute this command in your terminal. No GitHub
-          token or AI key belongs in this page. Optional AI triage is enabled explicitly with --ai
-          and a configured provider.
+          token or AI key belongs in this page. For triage with a Claude Pro sign-in, add
+          <code> --ai --ai-provider claude</code> in your terminal. OpenAI is also supported.
         </p>
         <div className="agent-actions">
           <button className="button secondary" onClick={() => upload.current?.click()}>
@@ -234,7 +234,7 @@ export default function AgentDashboard() {
               AI:{' '}
               <strong>
                 {report.ai.status === 'completed'
-                  ? `assessed with ${report.ai.model ?? 'configured model'}`
+                  ? `assessed with ${report.ai.model ?? (report.ai.provider === 'claude' ? 'Claude Code' : 'configured model')}`
                   : report.ai.status === 'not-requested'
                     ? 'not requested'
                     : report.ai.status}

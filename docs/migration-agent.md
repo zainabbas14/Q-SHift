@@ -87,8 +87,32 @@ An empty result means no matching rule evidence within that scope, not readiness
 
 ## Optional AI assessment
 
-Static analysis works without an AI key. To request AI assessment, set these
-environment variables in your own terminal:
+Static analysis works without AI credentials. Choose Claude Code with a Claude subscription, or use the OpenAI API.
+
+### Claude Pro through Claude Code
+
+Install or update the [official Claude Code CLI](https://code.claude.com/docs/en/setup).
+Run `claude auth login` and select your Claude subscription, then check
+`claude auth status` for `"authMethod": "claude.ai"`. From your Q-Shift checkout, try the public example:
+
+```sh
+npm run agent -- scan --root examples/migration-target --ai --ai-provider claude --out .qshift/report.json
+```
+
+Use `--repo OWNER/REPO` in place of `--root examples/migration-target` to scan a
+GitHub repository. Claude Code chooses its default model unless you pass
+`--model` with an available model or alias.
+
+Q-Shift uses your saved Claude Code sign-in and requires Claude Code 2.1.248
+or newer for restricted mode. The integration checks for subscription authentication,
+invokes Claude Code with its tools disabled, and reads the structured result. Your
+Claude plan’s limits and usage-credit settings apply. See
+[Anthropic's guidance on subscription usage](https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan).
+
+### OpenAI API
+
+OpenAI is the default for `--ai` and can also be selected with `--ai-provider openai`.
+Set these environment variables in your terminal:
 
 ```powershell
 $env:OPENAI_API_KEY = "YOUR_API_KEY"
@@ -96,12 +120,12 @@ $env:OPENAI_MODEL = "YOUR_MODEL_SUPPORTING_RESPONSES_STRUCTURED_OUTPUTS"
 npm run agent -- scan --repo OWNER/REPO --ai --out .qshift/report.json
 ```
 
-`--model` can override `OPENAI_MODEL`. No paid API call occurs without `--ai`.
+`--model` can override `OPENAI_MODEL`. AI requests require `--ai`.
 The integration uses the OpenAI Responses API with a strict output schema,
 `store: false`, no tools, an output-token cap, and a maximum of 50 findings.
 
 **Data disclosure:** AI mode sends finding paths, roles, reasons, and nearby source
-excerpts to OpenAI. Common credential literals and private-key blocks are redacted
+excerpts to the selected provider. Common credential literals and private-key blocks are redacted
 on a best-effort basis. This is not a guarantee that source contains no sensitive
 information. Use AI mode only for source you are authorized to send to the
 configured provider; applicable provider data handling and billing still apply.
@@ -199,10 +223,9 @@ AI response schemas, prompt/data separation, proposal integrity, native crypto
 checks, stale bases, approval gating, and draft-only GitHub API behavior.
 
 The included example was scanned and its patch verified locally using real crypto.
-AI protocol behavior and GitHub PR writes are tested with mocks. A real provider
-key and an authorized target repository are needed to exercise those external
-integrations; this release does not claim those were run against an arbitrary
-production repository.
+A live Claude Pro run returned assessments for all five example findings. Automated
+tests mock the AI providers and GitHub PR writes to check successful responses and
+failure paths.
 
 Next extensions could add a hosted GitHub App, additional languages, consumer
 tracing, richer protocol-aware recipes, and isolated target-CI integration. Each

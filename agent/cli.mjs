@@ -4,7 +4,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { analyzeFiles } from './scanner.mjs';
 import { localSnapshot, githubSnapshot } from './sources.mjs';
-import { triageWithAI } from './triage.mjs';
+import { selectTriage, triageWithAI } from './triage.mjs';
 import {
   assertReport,
   prepareProposal,
@@ -18,14 +18,15 @@ const help = `Q-Shift migration agent (JS/TS v1)
 node agent/cli.mjs scan --root . --out .qshift/report.json
 node agent/cli.mjs scan --repo https://github.com/OWNER/REPO --out .qshift/report.json
 node agent/cli.mjs scan --repo OWNER/REPO --ai --model MODEL --out .qshift/report.json
+node agent/cli.mjs scan --repo OWNER/REPO --ai --ai-provider claude --out .qshift/report.json
 node agent/cli.mjs plan --report .qshift/report.json --out .qshift/plan.json
 node agent/cli.mjs patch --report .qshift/report.json --finding FINDING_ID --out .qshift/proposal.json [--root CHECKOUT]
 node agent/cli.mjs verify --proposal .qshift/proposal.json --out .qshift/verification.json
 node agent/cli.mjs pr --proposal .qshift/proposal.json --approve EXACT_PROPOSAL_SHA256
 
-Scan/plan/patch/verify make no GitHub writes. --ai explicitly sends finding excerpts to
-OpenAI and requires OPENAI_API_KEY plus a model supporting Structured Outputs. Source
-redaction is best-effort; use only approved repositories and treat reports as source.
+Scan/plan/patch/verify make no GitHub writes. --ai sends finding excerpts to the chosen
+provider. OpenAI is the default and requires OPENAI_API_KEY plus a compatible model.
+Claude uses Claude Code with a local Claude subscription sign-in. Redaction is best-effort.
 pr requires GITHUB_TOKEN with repository contents + pull request write permissions,
 push access, a pinned unchanged base, an exact approval hash, and fresh verification.
 Native recipe verification requires Node >=24.8.0. No repository tests or scripts run.
@@ -56,6 +57,7 @@ async function main() {
       proposal: { type: 'string' },
       approve: { type: 'string' },
       ai: { type: 'boolean' },
+      'ai-provider': { type: 'string' },
       model: { type: 'string' },
       limit: { type: 'string' },
       help: { type: 'boolean' },
@@ -68,23 +70,24 @@ async function main() {
     if (Boolean(values.root) === Boolean(values.repo))
       throw new Error('Choose exactly one of --root or --repo.');
     if (!values.out) throw new Error('--out is required before scanning.');
-    if (values.ai && (!process.env.OPENAI_API_KEY || !(values.model || process.env.OPENAI_MODEL)))
-      throw new Error('--ai requires OPENAI_API_KEY and --model or OPENAI_MODEL.');
+    if (values['ai-provider'] !== undefined && !values.ai)
+      throw new Error('--ai-provider requires --ai.');
+    const ai = values.ai ? selectTriage(values['ai-provider'], values.model) : null;
     const options = values.limit ? { limit: Number(values.limit) } : {};
     const snapshot = values.repo
       ? await githubSnapshot(values.repo, options)
       : await localSnapshot(values.root, options);
     let report = analyzeFiles(snapshot.files, snapshot.source, snapshot.coverage);
-    if (values.ai) {
+    if (ai) {
       console.log(
-        'AI triage requested: sending redacted finding excerpts to OpenAI; no source changes or tool execution.',
+        `AI triage requested. Finding excerpts go to ${ai.provider === 'claude' ? 'Anthropic via Claude Code' : 'OpenAI'} after best-effort redaction.`,
       );
       try {
-        report = await triageWithAI(report, { model: values.model || process.env.OPENAI_MODEL });
+        report = await triageWithAI(report, ai);
       } catch (error) {
         await output(values.out, {
           ...report,
-          ai: { status: 'failed', model: values.model || process.env.OPENAI_MODEL },
+          ai: { status: 'failed', provider: ai.provider, model: ai.model },
         });
         throw error;
       }

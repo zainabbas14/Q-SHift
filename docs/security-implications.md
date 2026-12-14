@@ -5,7 +5,7 @@
 Version 2 adds a local source analyzer, optional AI assessment, constrained native
 signature patches, and an approved draft-PR publisher. The browser dashboard only
 imports reports and reads a bundled example. The CLI contacts GitHub for remote
-source and publication, and OpenAI only with explicit AI mode. Its data disclosure,
+source and publication, and uses OpenAI or Anthropic through Claude Code only with explicit AI mode. Its data disclosure,
 permission boundaries, supported contracts, and test limits are documented in the
 [migration agent guide](migration-agent.md). Finding reports can contain source
 excerpts and should be handled like source code. Confirmed API use does not prove

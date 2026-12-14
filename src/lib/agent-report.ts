@@ -29,7 +29,7 @@ export type AgentReport = {
     scope: string;
   };
   findings: AgentFinding[];
-  ai: { status: string; model?: string };
+  ai: { status: string; model?: string; provider?: 'openai' | 'claude' };
   limitation: string;
 };
 function object(value: unknown): value is Record<string, unknown> {
@@ -67,7 +67,10 @@ export function parseAgentReport(text: string): AgentReport {
     (report.source.commit !== undefined &&
       (!short(report.source.commit, 40) || !/^[a-f\d]{40}$/i.test(report.source.commit))) ||
     (report.source.branch !== undefined && !short(report.source.branch, 300)) ||
-    (report.ai.model !== undefined && !short(report.ai.model, 200))
+    (report.ai.model !== undefined && !short(report.ai.model, 200)) ||
+    (report.ai.provider !== undefined &&
+      report.ai.provider !== 'openai' &&
+      report.ai.provider !== 'claude')
   )
     throw new Error('Invalid source or AI metadata.');
   if (

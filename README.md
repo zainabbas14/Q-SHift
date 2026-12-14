@@ -35,7 +35,7 @@ npm run agent -- scan --repo https://github.com/OWNER/REPO --out .qshift/report.
 npm run agent -- plan --report .qshift/report.json --out .qshift/plan.json
 ```
 
-Scanning reads source at a pinned commit; it does not install or execute the target. The dashboard is static and does not run scans or store credentials. **AI mode is optional** and requires `--ai`, a local `OPENAI_API_KEY`, and a configured model; it sends finding excerpts to the provider. Draft PRs require a local `GITHUB_TOKEN`, an exact proposal approval hash, write access, and fresh verification.
+Scanning reads source at a pinned commit. The local CLI runs the scans, and the static dashboard displays the reports. Add `--ai --ai-provider claude` to use your **Claude Pro subscription** through a signed-in Claude Code CLI. OpenAI remains available with `--ai`, an `OPENAI_API_KEY`, and a configured model. AI triage sends finding excerpts to the selected provider. Draft PRs require a local `GITHUB_TOKEN`, an exact proposal approval hash, write access, and fresh verification.
 
 Read the **[complete agent guide](docs/migration-agent.md)** for AI setup, supported detections, the patch/verify/PR commands, permission requirements, and limits. No general-purpose cryptographic replacement or whole-program reachability analysis is claimed.
 
@@ -81,7 +81,7 @@ npm run dev
 
 Open the local URL printed by Vite, usually `http://127.0.0.1:5173`.
 
-The static dashboard imports reports locally and fetches only its bundled example report; it uses no analytics, accounts, remote fonts, AI endpoints, or repository scanning APIs. The separate local CLI contacts GitHub for remote scans and writes, and OpenAI only with explicit AI mode. Cryptographic randomness requires a secure browser context, such as HTTPS or localhost. Use sample messages rather than sensitive data.
+The static dashboard imports reports locally and fetches its bundled example report. The local CLI uses GitHub for remote scans and writes. With explicit AI mode it uses OpenAI or Anthropic through Claude Code. Cryptographic randomness requires a secure browser context, such as HTTPS or localhost. Use sample messages for the learning labs.
 
 ## Useful commands
 
