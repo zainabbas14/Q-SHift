@@ -1,0 +1,110 @@
+{
+  "schema": "qshift.migration-report.v1",
+  "engine": "qshift-ast/1",
+  "generatedAt": "2026-12-14T08:36:24.348Z",
+  "source": {
+    "kind": "example",
+    "label": "Bundled migration fixture · not a real repository audit"
+  },
+  "coverage": {
+    "filesConsidered": 4,
+    "filesScanned": 4,
+    "skipped": [],
+    "truncated": false,
+    "maxFiles": 500,
+    "maxFileBytes": 200000,
+    "parseErrors": [],
+    "scope": "JS/TS source and package dependency inventory; no reachability, full data-flow, certificate, binary, or transitive dependency analysis."
+  },
+  "findings": [
+    {
+      "id": "72419861fc32a986",
+      "ruleId": "dependency-inventory",
+      "algorithm": "jsonwebtoken",
+      "role": "dependency",
+      "status": "needs-review",
+      "confidence": "medium",
+      "path": "package.json",
+      "line": 1,
+      "column": 1,
+      "snippet": "{\n  \"name\": \"qshift-migration-fixture\",",
+      "sourceHash": "95d1d7415c718de59200ef021e3dd56b2e7f04f71138e5a06c13c8298cfff5cb",
+      "reason": "Dependency declared; runtime usage and crypto role are not established.",
+      "remediation": "A package dependency is inventory evidence, not proof of runtime crypto use. Trace imports, callers, versions, and protocol roles before proposing a change.",
+      "recipe": null
+    },
+    {
+      "id": "a3c7b81185208909",
+      "ruleId": "node-key-agreement",
+      "algorithm": "ECDH",
+      "role": "key-establishment",
+      "status": "confirmed-use",
+      "confidence": "high",
+      "path": "src/session.ts",
+      "line": 4,
+      "column": 25,
+      "snippet": "// Example key-agreement code. No networking is performed by this fixture.\nexport const exchange = crypto.createECDH('prime256v1');\n",
+      "sourceHash": "7e7e34a0bda03a7e66dc4ca0cc1623fbc8bcbb28a466c0a467dbb54f927d32b5",
+      "reason": "Bound Node crypto key-agreement API call.",
+      "remediation": "Evaluate a supported authenticated post-quantum or hybrid key-establishment protocol using ML-KEM where appropriate. Review peer authentication, KDFs, AEAD, downgrade resistance, and interoperability. Do not replace ECDH with a signature algorithm.",
+      "recipe": null
+    },
+    {
+      "id": "eda13fd7e77d3f3c",
+      "ruleId": "webcrypto-asymmetric",
+      "algorithm": "ECDSA",
+      "role": "signature",
+      "status": "confirmed-use",
+      "confidence": "high",
+      "path": "src/session.ts",
+      "line": 7,
+      "column": 10,
+      "snippet": "export async function createSigningKey() {\n  return crypto.webcrypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, [\n    'sign',",
+      "sourceHash": "7e7e34a0bda03a7e66dc4ca0cc1623fbc8bcbb28a466c0a467dbb54f927d32b5",
+      "reason": "Bound Web Crypto asymmetric generate/import call with a statically resolved algorithm.",
+      "remediation": "Evaluate ML-DSA or SLH-DSA for application signatures. Review trusted public-key distribution, formats, signature sizes, stored keys, and verifier compatibility. JWT, X.509, and other protocol signatures require ecosystem support; changing an algorithm name is insufficient.",
+      "recipe": null
+    },
+    {
+      "id": "882c1628856d1856",
+      "ruleId": "node-asymmetric-key",
+      "algorithm": "RSA",
+      "role": "signature",
+      "status": "confirmed-use",
+      "confidence": "high",
+      "path": "src/signer.mjs",
+      "line": 4,
+      "column": 37,
+      "snippet": "export function createSigner() {\n  const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });\n  return {",
+      "sourceHash": "2546cf24605f88608c0c0938e96a839b4919fa8d018ef156d02db483e5c015ae",
+      "reason": "Bound Node crypto key generation in a recognized isolated signature adapter.",
+      "remediation": "Evaluate ML-DSA or SLH-DSA for application signatures. Review trusted public-key distribution, formats, signature sizes, stored keys, and verifier compatibility. JWT, X.509, and other protocol signatures require ecosystem support; changing an algorithm name is insufficient.",
+      "recipe": "node-standalone-signature"
+    },
+    {
+      "id": "3dc0740bc8af207d",
+      "ruleId": "node-asymmetric-key",
+      "algorithm": "EC",
+      "role": "key-generation",
+      "status": "non-runtime",
+      "confidence": "high",
+      "path": "tests/fixture.ts",
+      "line": 4,
+      "column": 30,
+      "snippet": "// A test-only key should be distinguished from a production call.\nexport const testKey = () => generateKeyPairSync('ec', { namedCurve: 'prime256v1' });\n",
+      "sourceHash": "1c3f698fadcf8852c799fc4fdf555ce512ae7d0cc2e1a451d32cae4764146e0f",
+      "reason": "Bound Node crypto key-generation call. Consumers must be traced before selecting a replacement. Path is a test/example/fixture; assess its deployment context separately.",
+      "remediation": "Trace consumers of this key before choosing a replacement. RSA and EC keys can serve different roles. Establish whether the key is used for signatures, encryption, certificates, or key agreement; then plan the protocol and key-lifecycle migration.",
+      "recipe": null
+    }
+  ],
+  "counts": {
+    "confirmed-use": 3,
+    "needs-review": 1,
+    "non-runtime": 1
+  },
+  "ai": {
+    "status": "not-requested"
+  },
+  "limitation": "Confirmed use means a bound API call was identified. It does not prove runtime reachability, exploitability, migration priority, or a complete codebase audit."
+}

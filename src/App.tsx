@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Atom, BookOpen, ChevronRight, LockKeyhole, Menu, Sparkles, X } from 'lucide-react';
 import { modules, initialModule, type Module } from './navigation';
 import AttackLab from './labs/AttackLab';
+import AgentDashboard from './labs/AgentDashboard';
 import MigrationLab from './labs/MigrationLab';
 import ResourcesLab from './labs/ResourcesLab';
 import BB84Lab from './labs/BB84Lab';
@@ -36,9 +37,9 @@ export default function App() {
       </a>
       <aside id="lab-navigation" className={`sidebar ${menuOpen ? 'mobile-open' : ''}`}>
         <a
-          href="#attack"
+          href="#agent"
           className="brand"
-          onClick={() => navigate('attack')}
+          onClick={() => navigate('agent')}
           aria-label="Q-Shift home"
         >
           <div className="brand-mark">
@@ -46,7 +47,7 @@ export default function App() {
           </div>
           <div>
             <strong>Q-shift</strong>
-            <p>Quantum readiness lab</p>
+            <p>Migration agent & lab</p>
           </div>
         </a>
         <button
@@ -99,7 +100,7 @@ export default function App() {
           </div>
           <div className="sidebar-version">
             <span>Q-SHIFT LAB</span>
-            <span>v1.0</span>
+            <span>v2.0</span>
           </div>
         </div>
       </aside>
@@ -132,7 +133,9 @@ export default function App() {
           </button>
         </header>
         <main id="main-content" tabIndex={-1} key={active}>
-          {active === 'attack' ? (
+          {active === 'agent' ? (
+            <AgentDashboard />
+          ) : active === 'attack' ? (
             <AttackLab navigate={navigate} />
           ) : active === 'migration' ? (
             <MigrationLab />

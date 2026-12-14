@@ -1,5 +1,17 @@
 # Security implications and limitations
 
+## Migration agent extension
+
+Version 2 adds a local source analyzer, optional AI assessment, constrained native
+signature patches, and an approved draft-PR publisher. The browser dashboard only
+imports reports and reads a bundled example. The CLI contacts GitHub for remote
+source and publication, and OpenAI only with explicit AI mode. Its data disclosure,
+permission boundaries, supported contracts, and test limits are documented in the
+[migration agent guide](migration-agent.md). Finding reports can contain source
+excerpts and should be handled like source code. Confirmed API use does not prove
+reachability or exploitable vulnerability; template regression checks do not
+replace application or protocol validation.
+
 ## The risk is a migration problem
 
 A sufficiently capable fault-tolerant quantum computer could use Shor-type algorithms against the mathematical problems underlying RSA, finite-field Diffie–Hellman, and elliptic-curve public-key cryptography. The RSA and ECC resource papers linked in the [methodology](methodology.md) quantify particular circuit constructions; they do not demonstrate those attacks on operational key sizes.
